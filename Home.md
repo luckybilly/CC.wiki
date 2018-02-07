@@ -2,6 +2,14 @@ CC：Component Caller，一个android组件化开发框架
 
 本文主要讲解框架实现原理，如果只是想了解一下如何使用，可查看[README文档](https://github.com/luckybilly/CC)
 
+# 系列文章
+
+[CC框架实践(1)：实现登录成功再进入目标界面功能](https://github.com/luckybilly/CC/wiki/CC%E6%A1%86%E6%9E%B6%E5%AE%9E%E8%B7%B5(1)%EF%BC%9A%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%E5%86%8D%E8%BF%9B%E5%85%A5%E7%9B%AE%E6%A0%87%E7%95%8C%E9%9D%A2%E5%8A%9F%E8%83%BD)
+
+[CC框架实践(2)：Fragment和View的组件化](http://www.imooc.com/article/23156)
+
+[CC框架实践(3): 让jsBridge更优雅](http://www.imooc.com/article/23157)
+
 # 前言
 
 首先说明一下，本文将讲述的组件化与业内的插件化（如：Atlas, RePlugin等）不是同一个概念
@@ -412,14 +420,6 @@ CC框架本身就是在老项目进行组件化改造的需求下设计出来的
 
 本文比较详细地介绍了android组件化开发框架《CC》的主要功能、技术方案及执行流程，并给出了使用方式的简单示例。
 大家如果感兴趣的话可以[从GitHub上clone源码](https://github.com/luckybilly/CC)来进行具体的分析，如果有更好的思路和方案也欢迎贡献代码进一步完善CC。
-
-# 系列文章
-
-[CC框架实践(1)：实现登录成功再进入目标界面功能](https://www.imooc.com/article/23155)
-
-[CC框架实践(2)：Fragment和View的组件化](http://www.imooc.com/article/23156)
-
-[CC框架实践(3): 让jsBridge更优雅](http://www.imooc.com/article/23157)
 
 # 致谢
 
