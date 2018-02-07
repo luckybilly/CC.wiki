@@ -1,6 +1,6 @@
-CC：Component Caller，一个android组件化开发框架， 已开源，github地址：[https://github.com/luckybilly/CC](https://github.com/luckybilly/CC)
+CC：Component Caller，一个android组件化开发框架
 
-本文主要讲解框架实现原理，如果只是想了解一下如何使用，可直接到github上查看README文档
+本文主要讲解框架实现原理，如果只是想了解一下如何使用，可查看[README文档](https://github.com/luckybilly/CC)
 
 # 前言
 
@@ -414,9 +414,6 @@ CC框架本身就是在老项目进行组件化改造的需求下设计出来的
 大家如果感兴趣的话可以[从GitHub上clone源码](https://github.com/luckybilly/CC)来进行具体的分析，如果有更好的思路和方案也欢迎贡献代码进一步完善CC。
 
 # 系列文章
-
-
-[CC：安全地支持跨App调用的Android组件化开发框架（不只是路由哦）](http://www.imooc.com/article/23146)
 
 [CC框架实践(1)：实现登录成功再进入目标界面功能](https://www.imooc.com/article/23155)
 
