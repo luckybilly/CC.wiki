@@ -80,7 +80,7 @@ CC：Component Caller，一个android组件化开发框架
 
 组件A打包在主app中，组件B为单独运行的组件app，下图演示了在主app中调用两者的效果，并将结果以Json的格式显示在下方。[demo下载地址](https://github.com/luckybilly/CC/blob/master/README.md)）：
 
-![demo](https://user-gold-cdn.xitu.io/2017/12/13/1604f658fdcc8c04?w=270&h=484&f=gif&s=662229)
+![demo](https://github.com/luckybilly/CC/raw/master/image/CC.gif)
 
 # 三、 CC技术要点
 实现CC组件化开发框架主要需要解决的问题有以下几个方面：
