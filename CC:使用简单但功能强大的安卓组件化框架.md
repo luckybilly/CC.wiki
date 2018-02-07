@@ -1,5 +1,5 @@
 
-本文主要讲解框架实现原理，如果只是想了解一下如何使用，可查看[README文档](https://github.com/luckybilly/CC)
+本文主要讲解框架实现原理，如果只是想了解一下如何使用，可查看[README文档](https://github.com/luckybilly/CC)，也可以通过下面的CC框架实践系列文章了解如何更好地使用CC来进行组件化开发。
 
 # 系列文章
 
