@@ -1,4 +1,3 @@
-CC：Component Caller，一个android组件化开发框架
 
 本文主要讲解框架实现原理，如果只是想了解一下如何使用，可查看[README文档](https://github.com/luckybilly/CC)
 
