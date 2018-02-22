@@ -159,7 +159,7 @@ ExecutorService.submit(callable)
 
 **目前，常见的组件化框架采用的跨app通信解决方案有：**
 
- - URLScheme(如：[ActivityRouter](https://github.com/mzule/ActivityRouter)、[阿里ARouter](https://github.com/alibaba/ARouter)、[聚美Router](https://github.com/JumeiRdGroup/Router)等)
+ - URLScheme(如：[ActivityRouter](https://github.com/mzule/ActivityRouter)、[阿里ARouter](https://github.com/alibaba/ARouter)等)
 	 - 优点：
 		 - 基因中自带支持从webview中调用
 		 - 不用互相注册（不用知道需要调用的app的进程名称等信息）
