@@ -55,31 +55,51 @@ CC框架为所有组件提供了统一的调用入口和回调结果格式。
 
 ![jsBridge调用流程](https://user-gold-cdn.xitu.io/2017/12/25/1608ca156a8b8517?w=559&h=446&f=png&s=16869)
 
-jsBridge调用组件的核心代码如下：
-
+JsBridge的核心代码如下：
 ```java
-final String jsCallbackId = jsBridgeCallbackId; //本次js调用的回调id，用于回调
-String componentName = name;//调用的组件名称
-String actionName = action; //调用组件的actionName
-Map<String, Object> params = JsonUtil.toMap(json); //参数列表
-//统一使用这种方式进行CC调用，不用关心具体组件是如何实现的
-CC cc = CC.obtainBuilder(componentName)
-    .setContext(activity) //可用于startActivity等需要Context的功能
-    .steActionName(actionName)
-    .setParams(params)
-    .addParam("jsBridge", true) //标记一下是从jsBridge过来的调用
-    .build();
-if (TextUtils.isEmpty(jsCallbackId)) {
-    cc.callAsync(); //无需回调结果给js
-} else {
-    cc.callAsyncCallbackOnMainThread(new IComponentCallback() {
-        @Override
-        public void onResult(CC cc, CCResult result) {
-            String jsonResult = result.toString();
-            sendResultToJs(jsCallId, jsonResult); //将结果回调给js
+public class JsBridge {
+
+    private WeakReference<WebView> webViewWeakReference;
+
+    public JsBridge(WebView webView) {
+        this.webViewWeakReference = new WeakReference<WebView>(webView);
+    }
+
+    @JavascriptInterface
+    public void callNativeCC(String componentName, String actionName, String dataJson, final String callbackId) {
+        final WebView webView = webViewWeakReference.get();
+        if (webView == null) {
+            return;
         }
-    });
+        Map<String, Object> params = null;
+        if (!TextUtils.isEmpty(dataJson)) {
+            try {
+                JSONObject json = new JSONObject(dataJson);
+                params = JsonUtil.toMap(json); //参数列表
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+        //统一使用这种方式进行CC调用，不用关心具体组件是如何实现的
+        CC cc = CC.obtainBuilder(componentName)
+            .steActionName(actionName)
+            .setContext(webView.getContext()) //可用于startActivity等需要Context的功能
+            .setParams(params)
+            .build();
+        if (TextUtils.isEmpty(jsCallbackId)) {
+            cc.callAsync(); //无需回调结果给js
+        } else {
+            cc.callAsyncCallbackOnMainThread(new IComponentCallback() {
+                @Override
+                public void onResult(CC cc, CCResult result) {
+        			//将结果回调给js
+                    webView.loadUrl("javascript: callback(" + callbackId + "," + result + ")"); 
+                }
+            });
+        }
+    }
 }
+
 ```
 
 是不是超级简单？
