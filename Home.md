@@ -2,7 +2,11 @@
 本文主要讲解框架实现原理，如果只是想了解一下如何使用，可查看[README文档](https://github.com/luckybilly/CC)，也可以通过下面的CC框架实践系列文章了解如何更好地使用CC来进行组件化开发。
 
 # 系列文章
+[使用CC进行渐进式组件化改造](https://github.com/luckybilly/CC/wiki/%E4%BD%BF%E7%94%A8CC%E8%BF%9B%E8%A1%8C%E6%B8%90%E8%BF%9B%E5%BC%8F%E7%BB%84%E4%BB%B6%E5%8C%96%E6%94%B9%E9%80%A0)
+
 [CC上手引导:谁阻碍了你做组件化开发?](https://github.com/luckybilly/CC/wiki/%E8%B0%81%E9%98%BB%E7%A2%8D%E4%BA%86%E4%BD%A0%E5%81%9A%E7%BB%84%E4%BB%B6%E5%8C%96%E5%BC%80%E5%8F%91%EF%BC%9F)
+
+[Android组件化之(路由 vs 组件总线)](https://github.com/luckybilly/CC/wiki/Android%E7%BB%84%E4%BB%B6%E5%8C%96%E4%B9%8B(%E8%B7%AF%E7%94%B1-vs-%E7%BB%84%E4%BB%B6%E6%80%BB%E7%BA%BF))
 
 [CC框架实践(1):实现登录成功再进入目标界面功能](https://github.com/luckybilly/CC/wiki/CC%E6%A1%86%E6%9E%B6%E5%AE%9E%E8%B7%B5(1)%EF%BC%9A%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%E5%86%8D%E8%BF%9B%E5%85%A5%E7%9B%AE%E6%A0%87%E7%95%8C%E9%9D%A2%E5%8A%9F%E8%83%BD)
 
