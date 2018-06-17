@@ -6,13 +6,15 @@
 
 [CC上手引导:谁阻碍了你做组件化开发?](https://github.com/luckybilly/CC/wiki/%E8%B0%81%E9%98%BB%E7%A2%8D%E4%BA%86%E4%BD%A0%E5%81%9A%E7%BB%84%E4%BB%B6%E5%8C%96%E5%BC%80%E5%8F%91%EF%BC%9F)
 
-[Android组件化之(路由 vs 组件总线)](https://github.com/luckybilly/CC/wiki/Android%E7%BB%84%E4%BB%B6%E5%8C%96%E4%B9%8B(%E8%B7%AF%E7%94%B1-vs-%E7%BB%84%E4%BB%B6%E6%80%BB%E7%BA%BF))
-
 [CC框架实践(1):实现登录成功再进入目标界面功能](https://github.com/luckybilly/CC/wiki/CC%E6%A1%86%E6%9E%B6%E5%AE%9E%E8%B7%B5(1)%EF%BC%9A%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%E5%86%8D%E8%BF%9B%E5%85%A5%E7%9B%AE%E6%A0%87%E7%95%8C%E9%9D%A2%E5%8A%9F%E8%83%BD)
 
 [CC框架实践(2):Fragment和View的组件化](https://github.com/luckybilly/CC/wiki/CC%E6%A1%86%E6%9E%B6%E5%AE%9E%E8%B7%B5(2)%EF%BC%9AFragment%E5%92%8CView%E7%9A%84%E7%BB%84%E4%BB%B6%E5%8C%96)
 
 [CC框架实践(3):让jsBridge更优雅](https://github.com/luckybilly/CC/wiki/CC%E6%A1%86%E6%9E%B6%E5%AE%9E%E8%B7%B5(3):-%E8%AE%A9jsBridge%E6%9B%B4%E4%BC%98%E9%9B%85)
+
+[Android组件化之(路由 vs 组件总线)](https://github.com/luckybilly/CC/wiki/Android%E7%BB%84%E4%BB%B6%E5%8C%96%E4%B9%8B(%E8%B7%AF%E7%94%B1-vs-%E7%BB%84%E4%BB%B6%E6%80%BB%E7%BA%BF))
+
+[多个维度对比一些有代表性的开源android组件化开发方案](https://github.com/luckybilly/AndroidComponentizeLibs)
 
 # 前言
 
