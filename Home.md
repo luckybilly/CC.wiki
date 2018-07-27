@@ -204,8 +204,8 @@ BroadcastReceiver是android四大组件之一，可以设置接收权限，能�
 	-  将广播接收器放到子进程中运行问题得到解决
 - 被调用的app未启动或被手动结束进程，遇到广播接收不到的问题
 	- 这个问题暂时未很好的解决，但考虑到组件化开发只在开发期间需要用到跨进程通信，开发者可以通过手动在系统设置中给对应的app赋予自启动权限来解决问题
-- 跨进程调用时，只能传递基本数据类型，无法获取Fragment等java对象
-	- 这个问题在app内部调用时不存在，app内部来回传递的都是Map，可以传递任何数据类型。但由于进程间通信是通过字符串来回发送的，暂时支持不了非基本数据类型，未来可以考虑支持Serializable
+- 跨进程调用时，无法获取Fragment、View、Context等对象
+	- 这个问题在app内部同一个进程内调用时不存在，可以传递任何数据类型。但由于android系统的限制，跨进程的参数传递支持不了Fragment、View及Context等对象。在1.1.0版本之后支持跨app传递自定义类型的Bean，并且无需实现Serializable/Parcelable接口（详情请查看[ChangeLog](https://github.com/luckybilly/CC/blob/master/docs/ChangeLog.md)）
 
 ### 3.5 组件如何更方便地在application和library之间切换？
 关于切换方式在网络上有很多文章介绍，基本上都是一个思路：在module的build.gradle中设置一个变量来控制切换`apply plugin: 'com.android.application'`或`apply plugin: 'com.android.library'`以及sourceSets的切换。
