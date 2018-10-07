@@ -330,7 +330,7 @@ android的startActivityForResult的设计也是为了页面传值，在CC组件�
 - Chain类负责依次执行所有拦截器`interceptor.intercept(chain)`
 - 拦截器`intercept(chain)`方法通过调用`Chain.proceed()`方法获取CCResult
 	
-	![拦截器调用流程](https://user-gold-cdn.xitu.io/2017/12/9/1603a35e87b1d542?w=1310&h=784&f=png&s=155980)
+	![拦截器调用流程](http://t.cn/Eh8ew2c)
 	
 ### 4.3 App内部CC调用流程
 当要调用的组件在当前app内部时，执行此流程，完整流程图如下：
