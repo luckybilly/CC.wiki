@@ -38,10 +38,6 @@
 
 四、CC执行流程详细解析
 
-五、使用方式介绍
-
-六、老项目进行组件化改造的成本有多高？
-
 # 一、为什么需要组件化？
 
 关于使用组件化的理由，上网能搜到很多，如业务隔离、单独以app运行能提高开发及调试效率等等这里就不多重复了，我补充一条：组件化之后，我们能很容易地实现一些组件层面的AOP，例如：
@@ -57,44 +53,33 @@
 # 二、CC的功能介绍
 
 
-1.支持组件间相互调用（不只是Activity跳转，支持任意指令的调用/回调）
-
-2.支持组件调用与Activity、Fragment的生命周期关联
-
-3.支持app间跨进程的组件调用(组件开发/调试时可单独作为app运行)
-
- - 在独立运行组件时非常有用，比如：一个组件的某个功能要用到用户的登录信息，若未登录则调起登录组件的登录页面，若已登录则获取当前用户信息。此时可以直接使用主app中的登录组件及用户在主app中的登录状态，该组件作为app独立运行时无需依赖登录组件，可以始终保持独立运行状态进行开发。
-
-4.支持app间调用的开关及权限设置（满足不同级别的安全需求，默认打开状态且不需要权限）
-
-5.支持同步/异步方式调用
-
-6.支持同步/异步方式实现组件
-
-7.调用方式不受实现方式的限制（例如:可以异步调用另一个组件的同步实现功能。注：不要在主线程同步调用耗时操作）
-
-8.支持添加自定义拦截器（按添加的先后顺序执行）
-
-9.支持超时设置
-
-10.支持手动取消
-
-11.编译时自动注册组件(IComponent)，无需手动维护组件注册表(使用ASM修改字节码的方式实现)
-
-12.支持动态注册/反注册组件(IDynamicComponent)
-
-13.支持组件间传递Fragment等非基础类型的对象（在同一个进程内传递）
-
-14.尽可能的解决了使用姿势不正确导致的crash： 
-
-   - 组件调用处、回调处、组件实现处的crash全部在框架内部catch住
-   - 同步返回或异步回调的CCResult对象一定不为null，避免空指针，同时可以根据CCResult的结果进行降级处理。
+1. 支持组件间相互调用（不只是Activity跳转，支持任意指令的调用/回调）
+2. 支持组件调用与Activity、Fragment的生命周期关联
+3. 支持app间跨进程的组件调用(组件开发/调试时可单独作为app运行)
+4. 支持app间调用的开关（默认为关闭状态，调用CC.enableRemoteCC(true)打开）
+5. 支持同步/异步方式调用
+6. 支持同步/异步方式实现组件（异步实现也叫做：延时回调）
+7. 调用方式不受实现方式的限制（例如:可以同步调用另一个组件的异步实现功能。注：不要在主线程同步调用耗时操作）
+8. 支持添加自定义拦截器【包括：静态拦截器(全局拦截器)和动态拦截器(局部拦截器)】
+9. 支持超时设置
+10. 支持手动取消
+11. 编译时自动注册组件(IComponent)，无需手动维护组件注册表(使用ASM修改字节码的方式实现)
+12. 支持动态注册/反注册组件(IDynamicComponent)
+13. 支持组件间传递Fragment、自定义View等对象
+    13.1 不仅仅是获取Fragment、自定义View的对象，并支持后续的通信。
+14. 支持跨进程组件调用
+    14.1 给组件类添加一个注解标明组件所在进程名称即可，无需bindService，无需创建AIDL
+    14.2 添加注解的名称需要是AndroidManifest.xml中已存在的进程名称（即通过android:process标记了进程的四大组件），否则无效
+    14.3 调用跨进程组件的方式与调用当前进程中的组件相同，无需关注被调用者所在的进程
+15. 尽可能的解决了使用姿势不正确导致的crash，降低产品线上crash率： 
+    15.1 组件调用处、回调处、组件实现处的crash全部在框架内部catch住
+    15.2 同步返回或异步回调的CCResult对象一定不为null，避免空指针
 
 ### demo效果演示
 
 组件A打包在主app中，组件B为单独运行的组件app，下图演示了在主app中调用两者的效果，并将结果以Json的格式显示在下方。[demo下载地址](https://github.com/luckybilly/CC/blob/master/README.md)）：
 
-![demo](https://github.com/luckybilly/CC/raw/master/image/CC.gif)
+![demo](https://github.com/luckybilly/CC/raw/dev_multiprocess/image/CC.gif)
 
 # 三、 CC技术要点
 实现CC组件化开发框架主要需要解决的问题有以下几个方面：
@@ -105,7 +90,6 @@
 - 如何跨app调用组件？
 - 组件如何更方便地在application和library之间切换？
 - 如何实现startActivityForResult？
-- 如何阻止非法的外部调用？
 - 如何与Activity、Fragment的生命周期关联起来
 
 ### 3.1 组件如何自动注册？
@@ -141,6 +125,8 @@ ASM: 可以读取分析字节码、可以修改字节码
 
 此gradle插件被命名为：[AutoRegister](https://github.com/luckybilly/AutoRegister)，现已开源，并将功能升级为编译时自动扫描任意指定的接口实现类(或类的子类)并自动注册到指定类的指定方法中。只需要在app/build.gradle中配置一下扫描的参数，没有任何代码侵入，原理详细介绍[传送门](http://blog.csdn.net/cdecde111/article/details/78074692)
 
+【2018-10-07补充】开源了一年多的时间，AutoRegister已基本成熟稳定，但为了在插件中实现一些CC框架需要的功能（如：自动生成跨进程通信的RemoteProvider子类并注册到AndroidManifest.xml中），从AutoRegister fork出一份cc-register，从CC2.0.0开始，将使用cc-register插件
+
 ### 3.2 如何兼容同步/异步方式调用组件？
 通过实现`java.util.concurrent.Callable`接口同步返回结果来兼容同步/异步调用：
 
@@ -163,6 +149,7 @@ ExecutorService.submit(callable)
 
 1. 对现有项目进行组件化改造的过程，肯定不是一蹴而就，而是一个个组件逐步从主工程中抽离，这就涉及到主工程与组件间的通信。如果不能跨app进行组件调用，开发时就需要跟主工程一起打包，失去了组件化开发的一个非常大的优势：组件单独编译运行提高开发&测试效率。
 2. 当独立运行的组件需要调用到其他组件的功能时，不需要将其他组件编译进来一起打包，可以调用主app中的组件，可以始终保持单module编译运行的状态进行开发。
+3. 参考阅读：[使用CC进行渐进式组件化改造](https://github.com/luckybilly/CC/wiki/%E4%BD%BF%E7%94%A8CC%E8%BF%9B%E8%A1%8C%E6%B8%90%E8%BF%9B%E5%BC%8F%E7%BB%84%E4%BB%B6%E5%8C%96%E6%94%B9%E9%80%A0)
 
 **目前，常见的组件化框架采用的跨app通信解决方案有：**
 
@@ -191,6 +178,7 @@ ExecutorService.submit(callable)
 - 组件调用的请求发出去之后，能自动探测当前设备上是否有支持此次调用的app
 - 支持超时、取消
 
+<del>
 基于这些需求，我最终选择了BroadcastReceiver + Service + LocalSocket来作为最终解决方案：
 
 *如果appA内发起了一个当前app内不存在的组件:Component1，则建立一个LocalServerSocket，同时发送广播给设备上安装的其它同样使用了此框架的app，同时，若某个appB内支持此组件，则根据广播中带来的信息与LocalServerSocket建立连接，并在appB内调用组件Component1，并将结果通过LocalSocket发送给appA。
@@ -206,18 +194,36 @@ BroadcastReceiver是android四大组件之一，可以设置接收权限，能�
 	- 这个问题暂时未很好的解决，但考虑到组件化开发只在开发期间需要用到跨进程通信，开发者可以通过手动在系统设置中给对应的app赋予自启动权限来解决问题
 - 跨进程调用时，无法获取Fragment、View、Context等对象
 	- 这个问题在app内部同一个进程内调用时不存在，可以传递任何数据类型。但由于android系统的限制，跨进程的参数传递支持不了Fragment、View及Context等对象。在1.1.0版本之后支持跨app传递自定义类型的Bean，并且无需实现Serializable/Parcelable接口（详情请查看[ChangeLog](https://github.com/luckybilly/CC/blob/master/docs/ChangeLog.md)）
+</del>
+
+【2018-10-07修改】
+CC 2.0.0版开始对跨进程通信进行了重构，新版本中使用如下方式进行跨进程通信：
+
+- 将`IBinder`封装到一个`Parcelable`中
+- 将`Parcelable`放入`Bundle`中
+- 将`Bundle`作为`RemoteCursor`的`Extras`
+- 通过`ContentProvider`传递`RemoteCursor`，从而实现IBinder的跨进程传递
+- 通过调用`IRemoteCCService.Stub.asInterface(binder)`得到`IRemoteCCService`实例:一个`RemoteCCService`对象
+- 通过调用`IRemoteCCService.call(remoteCC, callback)`实现跨进程组件调用
+- 在`IRemoteCCService.call(remoteCC, callback)`方法中根据`remoteCC`对象构造一个本地CC请求，并将返回的`CCResult`转换成`RemoteCCResult`对象，通过`callback(remoteCCResult)`将结果回传给调用方进程
+- 调用方进程中将`remoteCCResult`转换成本地的`CCResult`对象再经过所有拦截器原路返回给组件调用发起方
+
+如下图所示：
+
+![获取远程IRemoteCCService实例](https://github.com/luckybilly/CC/raw/dev_multiprocess/image/sst/sst_get_remote_service.png)
+
+![跨进程调用组件](https://github.com/luckybilly/CC/raw/dev_multiprocess/image/sst/sst_call_remote_component.png)
 
 ### 3.5 组件如何更方便地在application和library之间切换？
 关于切换方式在网络上有很多文章介绍，基本上都是一个思路：在module的build.gradle中设置一个变量来控制切换`apply plugin: 'com.android.application'`或`apply plugin: 'com.android.library'`以及sourceSets的切换。
-为了避免在每个module的build.gradle中配置太多重复代码，我做了个封装，默认为library模式，提供2种方式切换为application模式：在module的build.gradle中添加`ext.runAsApp = true`或在工程根目录中local.properties中添加`module_name=true`
 
-使用这个封装只需一行代码：
-```groovy
-// 将原来的 apply plugin: 'com.android.application'或apply plugin: 'com.android.library'
-//替换为下面这一行
-apply from: 'https://raw.githubusercontent.com/luckybilly/CC/master/cc-settings.gradle'
-```
-注：[cc-settings.gradle源码传送门](https://github.com/luckybilly/CC/blob/master/cc-settings.gradle)
+为了避免在每个module的build.gradle中配置太多重复代码，我将其封装到了cc-register插件中，每个组件都可以直接在android studio中点击绿色的Run按钮直接以application方式单独编译运行。
+
+注意：单独运行的组件app如果要与主app进行相互调用，需要同时在调试设备上安装主app，并且需要确保主app在编译打包时将该组件排除，实现方式为：
+
+- 确保主app/build.gradle中是使用addComponent来添加对组件module的依赖
+- 在local.properties中增加一行配置`module_name=true`
+- 重新编译打包主app
 
 ### 3.6 如何实现startActivityForResult？
 android的startActivityForResult的设计也是为了页面传值，在CC组件化框架中，页面传值根本不需要用到startActivityForResult，直接作为异步实现的组件来处理(在原来setResult的地方调用`CC.sendCCResult(callId, ccResult)`，*另外需要注意：按back键及返回按钮的情况也要回调结果*)即可。
@@ -255,21 +261,7 @@ android的startActivityForResult的设计也是为了页面传值，在CC组件�
 	   }
 	```
 
-### 3.7 如何阻止非法的外部调用？
-为了适应不同需求，有2个安全级别可以设置：
-
-- 权限验证（给进程间通信的广播设置权限，一般可设置为签名级权限校验），步骤如下：
-    - 新建一个module
-    - 在该module的build.gradle中添加对基础库的依赖，如： `compile 'com.billy.android:cc:0.3.0'`
-    - 在该module的src/main/AndroidManifest.xml中设置权限及权限的级别，参考[component_protect_demo](https://github.com/luckybilly/CC/blob/master/component_protect_demo/src/main/AndroidManifest.xml)
-    - 其它每个module都额外依赖此module，或自定义一个全局的cc-settings.gradle，参考[cc-settings-demo-b.gradle](https://github.com/luckybilly/CC/blob/master/cc-settings-demo-b.gradle)
-    
-- 外部调用是否响应的开关设置（这种方式使用起来更简单一些）
-	- 在Application.onCreate()中调用`CC.enableRemoteCC(false)`可关闭响应外部调用
-
-为了方便开发者接入，默认是开启了对外部组件调用的支持，并且不需要权限验证。app正式发布前，建议调用CC.enableRemoteCC(false)来关闭响应外部调用本app的组件。
-
-### 3.8  如何与Activity、Fragment的生命周期关联起来
+### 3.7  如何与Activity、Fragment的生命周期关联起来
 
 背景：在使用异步调用时，由于callback对象一般是使用匿名内部类，会持有外部类对象的引用，容易引起内存泄露，这种内存泄露的情况在各种异步回调中比较常见，如Handler.post(runnable)、Retrofit的Call.enqueue(callback)等。
 
@@ -322,20 +314,19 @@ android的startActivityForResult的设计也是为了页面传值，在CC组件�
 ![CC兼容同步/异步调用和实现原理图](https://user-gold-cdn.xitu.io/2017/12/9/1603a35e88bf52bc?w=1058&h=1159&f=png&s=112868)
 ### 4.2 自定义拦截器(`ICCInterceptor`)实现原理
 - 所有拦截器按顺序存放在调用链(Chain)中
-- 在自定义拦截器之前有1个CC框架自身的拦截器：
-	- `ValidateInterceptor`
-- 在自定义拦截器之后有2个CC框架自身的拦截器：
-	- `LocalCCInterceptor`（或`RemoteCCInterceptor`)
-	- `Wait4ResultInterceptor` 
+- 先按照优先级执行所有用户自定义全局拦截器(`ICCGlobalInterceptor`接口实现类)
+- 再按照发起CC调用时添加的顺序执行用户自定义拦截器(`ICCInterceptor`接口实现类)
+- 然后执行CC框架自身的拦截器`ValidateInterceptor`
+- `ValidateInterceptor`将在app内部查找目标组件，根据查找结果添加具体执行调用的拦截器`LocalCCInterceptor`（或`SubProcessCCInterceptor`、`RemoteCCInterceptor`)和`Wait4ResultInterceptor` 
 - Chain类负责依次执行所有拦截器`interceptor.intercept(chain)`
 - 拦截器`intercept(chain)`方法通过调用`Chain.proceed()`方法获取CCResult
 	
-	![拦截器调用流程](http://t.cn/Eh8ew2c)
+![拦截器调用流程](https://github.com/luckybilly/CC/raw/dev_multiprocess/image/sst/sst_cc_interceptors.png)
 	
 ### 4.3 App内部CC调用流程
 当要调用的组件在当前app内部时，执行此流程，完整流程图如下：
 
-![App内部CC调用流程图](https://user-gold-cdn.xitu.io/2017/12/9/1603a35e876eeb56?w=1296&h=1353&f=png&s=166566)
+![App内部CC调用流程图](https://github.com/luckybilly/CC/raw/dev_multiprocess/image/lct/lct_in_app.png)
 
 CC的主体功能由一个个拦截器(`ICCInterceptor`)来完成，拦截器形成一个调用链(`Chain`)，调用链由ChainProcessor启动执行，ChainProcessor对象在ComponentManager中被创建。
 因此，可以将ChainProcessor看做一个整体，由ComponentManager创建后，调用组件的onCall方法，并将组件执行后的结果返回给调用方。
@@ -345,81 +336,8 @@ ChainProcessor的执行过程可以被timeout和cancel两种事件中止。
 ### 4.4 App之间CC调用流程
 当要调用的组件在当前app内找不到时，执行此流程，完整流程图如下：
 
-![App之间CC调用流程图](https://user-gold-cdn.xitu.io/2017/12/9/1603a35ebf6cd443?w=1301&h=1219&f=png&s=117172)
+![App之间CC调用流程图](https://github.com/luckybilly/CC/raw/dev_multiprocess/image/lct/lct_cross_app.png)
 
-
-# 五、使用方式介绍
-CC的集成非常简单，仅需4步即可完成集成：
-
-1. 添加自动注册插件
-		
-	```groovy
-	buildscript {
-	    dependencies {
-	        classpath 'com.billy.android:autoregister:1.0.4'
-	    }
-	}
-	```
-2. 引用apply cc-settings.gradle文件代替 'app plugin ...'
-	
-		
-		apply from: 'https://raw.githubusercontent.com/luckybilly/CC/master/cc-settings.gradle'
-3. 实现IComponent接口创建一个组件类
-	```java
-	public class ComponentA implements IComponent {
-	    
-	    @Override
-	    public String getName() {
-	        //组件的名称，调用此组件的方式：
-	        // CC.obtainBuilder("demo.ComponentA").build().callAsync()
-	        return "demo.ComponentA";
-	    }
-	
-	    @Override
-	    public boolean onCall(CC cc) {
-	        Context context = cc.getContext();
-	        Intent intent = new Intent(context, ActivityComponentA.class);
-	        if (!(context instanceof Activity)) {
-	            //调用方没有设置context或app间组件跳转，context为application
-	            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-	        }
-	        context.startActivity(intent);
-	        //发送组件调用的结果（返回信息）
-	        CC.sendCCResult(cc.getCallId(), CCResult.success());
-	        
-	        return false;
-	    }
-	}
-	```
-4. 使用`CC.obtainBuilder("component_name").build().call()`调用组件
-
-	```java
-	//同步调用，直接返回结果
-	CCResult result = CC.obtainBuilder("demo.ComponentA").build().call();
-	//或 异步调用，不需要回调结果
-	CC.obtainBuilder("demo.ComponentA").build().callAsync();
-	//或 异步调用，在子线程执行回调
-	CC.obtainBuilder("demo.ComponentA").build().callAsync(new IComponentCallback(){...});
-	//或 异步调用，在主线程执行回调
-	CC.obtainBuilder("demo.ComponentA").build().callAsyncCallbackOnMainThread(new IComponentCallback(){...});
-	```
-	
-更多用法请看github上的[README](https://github.com/luckybilly/CC/blob/master/README.md)
-
-PS:配合我的另一个库（[PreLoader](https://github.com/luckybilly/PreLoader)）一起食用味道更佳：AOP实现在打开页面之前预加载页面所需的数据，并且这个预加载功能完全在组件内部实现，与外部无耦合。
-
-# 六、老项目进行组件化改造的成本有多高？
-
-有些同学很想尝试组件化开发，但仅仅停留在了解的阶段，原因是担心在老项目上进行改造的工程量太大，不敢大改。
-
-CC框架本身就是在老项目进行组件化改造的需求下设计出来的，考虑到了组件化过程中的一些痛点：
-
-- 万事开头难，不要太多配置：CC将配置封装到了一个gradle文件，需要组件化的module在其build.gradle中添加`apply from: 'https://raw.githubusercontent.com/luckybilly/CC/master/cc-settings.gradle'`即可
-- 万事开头难，不要改动太大：其实，在组件化改造之前，如果封装的比较好的话，很多lib module与主工程的耦合仅仅是Activity的类名。例如我们项目中的收银台，组件化之前通过startActivityForResult的方式打开收银台主界面并通过setResult的方式返回结果给调用方，只需要在收银台module中增加一个IComponent的实现类，在其onCall方法中调用cc.getContext().startActivityForResult打开收银台页面，并将原来通过startActivityForResult打开收银台的地方改成CC调用即可，收银台module原来的代码纹丝不动。后续优化时再将结果的返回方式从setResult换成CC.sendCCResult(callId, result)就彻底完成了收银台的组件化改造工作。
-- BaseActivity/BaseFragment/Util类/MVP封装的各种Base等：组件化改造并不是让所有module都变成组件，还有一些可以下沉作为公共库，
-- 模块太复杂，短时间内改不动： 页面改版是个很好的机会，提前与产品经理沟通，获知那些模块即将改版，乘着改版对模块进行组件化改造一举两得。我们的详情页、购物车、首页都是在这个过程中完成组件化改造的。
-- 依赖太多，解耦不便：在改造初期，可以先粗粒度定义组件，熟练之后再继续优化
-- 组件化开发框架学习成本高，要团队内每个人都了解需要较长时间：CC为所有的组件调用提供了统一的调用方式和实现方式，没有任何注解、仅1个接口类。另外library模式切换成application的方式简化为在local.properties中配置一行`module名称=true`即可。几乎零门槛进行组件化开发
 
 
 # 结语
@@ -428,6 +346,8 @@ CC框架本身就是在老项目进行组件化改造的需求下设计出来的
 大家如果感兴趣的话可以[从GitHub上clone源码](https://github.com/luckybilly/CC)来进行具体的分析，如果有更好的思路和方案也欢迎贡献代码进一步完善CC。
 
 # 致谢
+
+[Andromeda](https://github.com/iqiyi/Andromeda)
 
 [ActivityRouter](https://github.com/mzule/ActivityRouter)
 
@@ -442,5 +362,6 @@ CC框架本身就是在老项目进行组件化改造的需求下设计出来的
 [DDComponentForAndroid](https://github.com/luojilab/DDComponentForAndroid)
 
 [Router](https://github.com/JumeiRdGroup/Router)
+
 
 [support25]: https://developer.android.com/reference/android/support/v4/app/FragmentManager.html#getPrimaryNavigationFragment()
